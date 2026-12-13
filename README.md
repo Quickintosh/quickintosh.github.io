@@ -2,6 +2,8 @@
 
 # [Quickintosh](https://quickintosh.github.io/)
 
+**The BEST Linux desktop inspired by macOS.**
+
 The published desktop tour in [English](https://quickintosh.github.io/en.html), [Português](https://quickintosh.github.io/pt.html) and [Español](https://quickintosh.github.io/es.html).
 
 [![App usage in Quickintosh](assets/usage.gif)](https://quickintosh.github.io/en.html#workspace)
