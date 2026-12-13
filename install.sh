@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Published with a full, immutable Quickintosh source revision.
 set -euo pipefail
-revision='513b05307bc8e1a56d47c21cf144bff922959028'
+revision='d09d7919dc786b13acba38020afccee0d7f21b4d'
 
 # Keep the same layout in narrow terminals and plain-text transcripts.
 accent='' bold='' green='' amber='' red='' reset='' ticker='' log=''
@@ -143,7 +143,7 @@ main() {
     if [[ $target == arch ]]; then
         local pacman_color=never
         if [[ -n $accent && -t 1 ]]; then pacman_color=auto; fi
-        sudo -- pacman -Syu --needed --color "$pacman_color" nix python git dbus polkit gnome-keyring pipewire pipewire-pulse wireplumber \
+        sudo -- pacman -Syu --needed --color "$pacman_color" nix python git pacman-contrib dbus polkit gnome-keyring pipewire pipewire-pulse wireplumber \
             xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice \
             upower bluez bluez-utils networkmanager ddcutil brightnessctl kdeconnect gvfs-smb gvfs-mtp \
             flatpak pavucontrol xorg-xwayland gsettings-desktop-schemas dconf xdg-user-dirs
