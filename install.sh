@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Published with a full, immutable Quickintosh source revision.
 set -euo pipefail
-revision='6c7f9fd209adafed22980282700043156958041f'
+revision='21169760cb0b9ee3f6b6277e442171306d8ced68'
 
 # Keep the same layout in narrow terminals and plain-text transcripts.
 accent='' bold='' green='' amber='' red='' reset='' ticker='' log=''
@@ -41,6 +41,26 @@ stop_timer() {
 finish() {
     local status=$?
     stop_timer
+    if [[ -n $log && -f $log ]]; then
+        local dir=${log%/*} link record=$HOME/.local/state/quickintosh-arch/installation.json
+        # A failure after activation must never unpin the committed desktop.
+        local referenced=1
+        if [[ -e $record ]]; then
+            referenced=0
+            grep -Fq -- "$dir/" "$record" || referenced=$?
+        fi
+        if (( status != 0 && referenced == 1 )); then
+            for link in "$dir"/{bundle,graphics,ardia,discord}; do
+                if [[ -L $link ]]; then unlink "$link" || :; fi
+            done
+        fi
+        if (umask 077; tail -c 262144 "$log" >"$dir/log.tail") &&
+            mv -fT "$dir/log.tail" "${dir%/*}/install.log"; then
+            unlink "$log" || :
+            log=${dir%/*}/install.log
+            rmdir "$dir" 2>/dev/null || :
+        fi
+    fi
     if (( status != 0 && status != 20 )) && [[ -n $log ]]; then
         printf '  %sLog%s  %s\n' "$amber" "$reset" "$log" >&2
     fi
