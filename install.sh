@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Published with a full, immutable Quickintosh source revision.
 set -euo pipefail
-revision='0bbc879f2fcc49ecdcb39d157103461487661ccd'
+revision='67ffe5d19c61db22ec9204fbc8613797c3279135'
 
 # Keep the same layout in narrow terminals and plain-text transcripts.
 accent='' bold='' green='' amber='' red='' reset='' ticker='' log=''
