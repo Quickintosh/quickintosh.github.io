@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Published with a full, immutable Quickintosh source revision.
 set -euo pipefail
-revision='e8f0465eb40685a583061311d21f1e0d3ba8f72c'
+revision='ad18d219218172e1bb1b3f53024e5a39a57d829b'
 cache_key=''
 cache_paths=''
 
