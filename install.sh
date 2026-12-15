@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Published with a full, immutable Quickintosh source revision.
 set -euo pipefail
-revision='9a8c513756e5314cf61fac407e35270c3b39e5f8'
+revision='eaea8d341a0a0af1fe329a79c302d11c2192c2d4'
 cache_key='quickintosh-1:Sw352O6PTQ6YwDlY0WwVU3iT7elAlRtHiA/THx2NEcU='
-cache_paths='/nix/store/wnzbbli7q8j2g6668i6nc4wn0dm36gqs-quickintosh-geometry-1.2.0 /nix/store/856gbvvfiw5gk614llqyjd5q92p8z7hi-hyprglass-1.1.0 /nix/store/w9ij5galswhhsg9z2fpkccgxsjf4gr5z-hyprland-0.57.2+date=2026-11-09_11cbc6c /nix/store/hh9f2pxk4bf7rqcli578h6bri7d9jnhd-hyprland-0.57.2+date=2026-11-09_11cbc6c-dev /nix/store/rhx8jqmw8cz8vl603asc1j74qfkvpb83-hyprland-0.57.2+date=2026-11-09_11cbc6c-man /nix/store/a3fmkw47jin3dr6a9mxcw3wywgwgj59j-quickshell-2026-06-07_f308426 /nix/store/cdvlj4aqr2bl42a38d5qfwq268yp6biz-quickshell-0.3.1 /nix/store/9z09xg7pprip3nhpp8x142l1mf32f77w-noctalia-5.2.1'
+cache_paths='/nix/store/w0qfrs10dcd3yr04bd7pcdc91a6fdzsk-quickintosh-geometry-1.2.0 /nix/store/856gbvvfiw5gk614llqyjd5q92p8z7hi-hyprglass-1.1.0 /nix/store/w9ij5galswhhsg9z2fpkccgxsjf4gr5z-hyprland-0.57.2+date=2026-11-09_11cbc6c /nix/store/hh9f2pxk4bf7rqcli578h6bri7d9jnhd-hyprland-0.57.2+date=2026-11-09_11cbc6c-dev /nix/store/rhx8jqmw8cz8vl603asc1j74qfkvpb83-hyprland-0.57.2+date=2026-11-09_11cbc6c-man /nix/store/a3fmkw47jin3dr6a9mxcw3wywgwgj59j-quickshell-2026-06-07_f308426 /nix/store/cdvlj4aqr2bl42a38d5qfwq268yp6biz-quickshell-0.3.1 /nix/store/9z09xg7pprip3nhpp8x142l1mf32f77w-noctalia-5.2.1'
 
 # Keep the same layout in narrow terminals and plain-text transcripts.
 accent='' bold='' green='' amber='' red='' reset='' ticker='' log=''
@@ -206,7 +206,14 @@ prefetch() {
         [[ -d $path ]] || missing=1
     done
     if (( ! missing )); then cache_result=local; return 0; fi
-    curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null || return 1
+    if ! curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null; then
+        # Until this revision's cache is published, reuse only unchanged,
+        # signed outputs. Build the corrected geometry plugin from source.
+        url="https://github.com/Quickintosh/quickintosh/releases/download/arch-9a8c513756e5314cf61fac407e35270c3b39e5f8"
+        [[ ${outputs[0]} == /nix/store/*-quickintosh-geometry-* ]] || return 1
+        outputs=("${outputs[@]:1}")
+        curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null || return 1
+    fi
     sudo -n -- /usr/bin/nix-store --store local --max-jobs 0 \
         --option extra-trusted-public-keys "$key" --option require-sigs true \
         --option max-substitution-jobs "$downloads" --option http-connections "$((downloads+8))" \
@@ -264,6 +271,7 @@ main() {
     done
     printf '\n  %s●%s●%s●%s  %sArdia Browser%s  ·  0.2.51\n' "$red" "$amber" "$green" "$reset" "$bold" "$reset" >&2
     note "$(msg 'Botões do macOS · perfil separado' 'macOS window buttons · separate profile' 'Botones de macOS · perfil separado')"
+    note "$(msg 'Inclui o plugin que corrige os cantos da página sem remover a margem.' 'Includes the plugin that fixes page corners while keeping the margin.' 'Incluye el complemento que corrige las esquinas de la página sin quitar el margen.')"
     while true; do
         printf '\n  %s›%s  %s ' "$accent" "$reset" "$(msg 'Instalar também o Ardia Browser? [s/N]' 'Also install Ardia Browser? [y/N]' '¿Instalar también Ardia Browser? [s/N]')" >&2
         read -r answer </dev/tty || cancel
@@ -295,7 +303,7 @@ main() {
         sudo -- pacman -Syu --needed --color "$pacman_color" nix python git pacman-contrib dbus polkit gnome-keyring pipewire pipewire-pulse wireplumber \
             xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice \
             upower bluez bluez-utils networkmanager ddcutil brightnessctl kdeconnect gvfs-smb gvfs-mtp \
-            flatpak pavucontrol xorg-xwayland gsettings-desktop-schemas dconf xdg-user-dirs
+            flatpak pavucontrol xorg-xwayland gsettings-desktop-schemas dconf xdg-user-dirs </dev/tty
         sudo -- systemctl enable --now nix-daemon.socket bluetooth.service
         export NIX_REMOTE=daemon
     else
@@ -386,7 +394,10 @@ main() {
     else
         note "$(msg 'Escolha Quickintosh no próximo login.' 'Select Quickintosh at your next login.' 'Elige Quickintosh al iniciar sesión.')"
     fi
-    if (( include_ardia )); then note 'Ardia (Quickintosh) · 0.2.51'; fi
+    if (( include_ardia )); then
+        note 'Ardia (Quickintosh) · 0.2.51'
+        note "$(msg 'Plugin de cantos incluído' 'Page corner plugin included' 'Complemento de esquinas incluido')"
+    fi
     printf '       TTY  %sstart-quickintosh%s\n\n' "$accent" "$reset" >&2
 }
 main "$@"
