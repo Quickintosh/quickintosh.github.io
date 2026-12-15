@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Published with a full, immutable Quickintosh source revision.
 set -euo pipefail
-revision='eaea8d341a0a0af1fe329a79c302d11c2192c2d4'
-cache_key='quickintosh-1:Sw352O6PTQ6YwDlY0WwVU3iT7elAlRtHiA/THx2NEcU='
-cache_paths='/nix/store/w0qfrs10dcd3yr04bd7pcdc91a6fdzsk-quickintosh-geometry-1.2.0 /nix/store/856gbvvfiw5gk614llqyjd5q92p8z7hi-hyprglass-1.1.0 /nix/store/w9ij5galswhhsg9z2fpkccgxsjf4gr5z-hyprland-0.57.2+date=2026-11-09_11cbc6c /nix/store/hh9f2pxk4bf7rqcli578h6bri7d9jnhd-hyprland-0.57.2+date=2026-11-09_11cbc6c-dev /nix/store/rhx8jqmw8cz8vl603asc1j74qfkvpb83-hyprland-0.57.2+date=2026-11-09_11cbc6c-man /nix/store/a3fmkw47jin3dr6a9mxcw3wywgwgj59j-quickshell-2026-06-07_f308426 /nix/store/cdvlj4aqr2bl42a38d5qfwq268yp6biz-quickshell-0.3.1 /nix/store/9z09xg7pprip3nhpp8x142l1mf32f77w-noctalia-5.2.1'
+revision='e633ebad31afb1d331aa9959d404e85b7c3a243a'
+cache_key=''
+cache_paths=''
 
 # Keep the same layout in narrow terminals and plain-text transcripts.
 accent='' bold='' green='' amber='' red='' reset='' ticker='' log=''
@@ -245,7 +245,24 @@ main() {
     [[ $(uname -sm) == 'Linux x86_64' && -d /run/systemd/system ]] || fail "$(msg 'Requer Linux x86_64 com systemd.' 'Requires x86_64 Linux with systemd.' 'Requiere Linux x86_64 con systemd.')"
     [[ $EUID != 0 ]] || fail "$(msg 'Execute como usuário comum, sem sudo.' 'Run as your desktop user without sudo.' 'Ejecuta como usuario normal, sin sudo.')"
     [[ $revision =~ ^[0-9a-f]{40}$ ]] || fail "$(msg 'Versão do instalador inválida.' 'Unpinned installer.' 'Versión del instalador no válida.')"
-    [[ -z ${QUICKINTOSH_SESSION:-} ]] || fail "$(msg 'Saia do Quickintosh antes de atualizar.' 'Leave Quickintosh before changing the installed generation.' 'Sal de Quickintosh antes de actualizar.')"
+    # Existing installations use the same transactional updater as Settings.
+    # This also bootstraps installations older than the updater itself.
+    if [[ -f "$HOME/.local/state/quickintosh-arch/installation.json" ]]; then
+        local update_tool
+        update_tool=$(mktemp)
+        if ! curl -q -fsSL --proto '=https' --max-time 45 "https://raw.githubusercontent.com/Quickintosh/quickintosh/$revision/arch/update.py" -o "$update_tool"; then
+            rm -f "$update_tool"
+            fail "$(msg 'Não foi possível obter o atualizador.' 'Cannot download the updater.' 'No se pudo descargar el actualizador.')"
+        fi
+        local update_result=0
+        if [[ -r /dev/tty ]]; then
+            python3 -I "$update_tool" install </dev/tty || update_result=$?
+        else
+            python3 -I "$update_tool" install || update_result=$?
+        fi
+        rm -f "$update_tool"
+        return "$update_result"
+    fi
     command -v sudo >/dev/null || fail "$(msg 'Instale o sudo para continuar.' 'sudo is required for system integration.' 'Instala sudo para continuar.')"
     command -v flock >/dev/null || fail "$(msg 'Instale o util-linux para usar flock.' 'flock is required.' 'Instala util-linux para usar flock.')"
     : </dev/tty || fail "$(msg 'Abra um terminal para instalar.' 'Open a terminal to install.' 'Abre una terminal para instalar.')"
