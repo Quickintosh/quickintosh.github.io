@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Published with a full, immutable Quickintosh source revision.
 set -euo pipefail
-revision='cf58ca9b8e392d921db79998faf74d8f29639519'
+revision='4cc97c21e67fceefc3e03c00040255242a086d3b'
 # CI uploads every revision's bundle to Cachix; these are its store paths.
-bundle_path='/nix/store/g0zks7s32zk2p9a2pzqdv6nqbl2y6dsv-quickintosh-arch-bundle'
-mesa_path='/nix/store/bficd8wyd4g29cwdb22irbsw3phq6ivv-nixGLIntel'
+bundle_path='/nix/store/vgwrlyz9h7fbpf1mq30v5nqx6piyry8r-quickintosh-arch-bundle'
+mesa_path='/nix/store/rz4gdgb4xsp3gaxi7pjmi0i8491jrjjr-nixGLHost'
 cache_url=https://quickintosh.cachix.org
 cache_key=quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A=
 
@@ -379,13 +379,9 @@ main() {
     if [[ $target == arch ]]; then
         if [[ -r /proc/driver/nvidia/version ]]; then
             note "${amber}NVIDIA · experimental$reset"
-            build NVIDIA "${nix[@]}" build --impure --out-link "$generation/graphics" --expr \
-                "(builtins.getFlake \"$ref\").inputs.nixgl.packages.x86_64-linux.default"
-            gpu=("$generation/graphics")
-        else
-            extras+=(arch-mesa)
-            names+=(graphics)
         fi
+        extras+=(arch-mesa)
+        names+=(graphics)
     else
         note "$(msg 'Driver de vídeo do NixOS' 'NixOS graphics driver' 'Controlador gráfico de NixOS')"
     fi
