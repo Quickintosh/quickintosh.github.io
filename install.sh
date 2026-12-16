@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Published with a full, immutable Quickintosh source revision.
 set -euo pipefail
-revision='4cc97c21e67fceefc3e03c00040255242a086d3b'
+revision='770abff8230f576ab5a64ccb23d4c6b9f136e17d'
 # CI uploads every revision's bundle to Cachix; these are its store paths.
-bundle_path='/nix/store/vgwrlyz9h7fbpf1mq30v5nqx6piyry8r-quickintosh-arch-bundle'
+bundle_path='/nix/store/ar0llfyayfv948wyimsc1xcq311pn2q1-quickintosh-arch-bundle'
 mesa_path='/nix/store/rz4gdgb4xsp3gaxi7pjmi0i8491jrjjr-nixGLHost'
 cache_url=https://quickintosh.cachix.org
 cache_key=quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A=
